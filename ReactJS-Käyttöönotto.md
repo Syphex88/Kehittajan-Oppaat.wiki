@@ -79,7 +79,7 @@ Sivu löytyy localhost:3000 osoitteesta oletuksena.
 
 ## Yarn
 
-Yarn on nopeaan ja turvalliseen paketinhallintaan tarkoitettu sovellus jonka käyttö on äärimmäisen helppoa komentoriviltä. Mikäli kyseessä on paketti jota tarvitaan vain devaukseen, eikä production buildissa, voidaan käyttää flagia -D tai --save-dev
+Yarn on nopeaan ja turvalliseen paketinhallintaan tarkoitettu sovellus jonka käyttö on äärimmäisen helppoa komentoriviltä. Mikäli kyseessä on paketti jota tarvitaan vain devaukseen, eikä production buildissa, voidaan käyttää flagia -D tai ---dev
 
 
 
