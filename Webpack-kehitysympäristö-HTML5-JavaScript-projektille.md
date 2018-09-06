@@ -45,7 +45,52 @@ question private:
 
 Kaikkiin kysymyksiin ei tarvitse vastata, jos ei halua.
 
+sinulle ilmestyi package.json joka sisältää juuri antamisi tiedot.
 
+
+
+Lisätään hakemistoon seuraavat asiat jo valmiiksi:
+
+
+
+**kaksi kansiota:**
+
+src/
+
+assets/
+
+
+
+**kolme tiedostoa:**
+
+src/index.js
+
+src/viesti.js
+
+
+
+**yksi tiedosto hakemiston juureen**
+
+index.html
+
+
+
+projektikansiosi rakenteen pitäisi nyt olla:
+
+```
+assets/
+
+src/
+
+	index.js
+
+	viesti.js
+
+index.html
+
+package.json
+ 
+```
 
 ## Pakettien / riippuvuuksien asentaminen
 
@@ -79,19 +124,7 @@ yarn add --dev babel-preset-env
 
 
 
-Nyt on kaikki tarvittavat paketit haettu. Tämän lisäksi voidaan ladata omaan projektiin liittyviä paketteja, mutta tässä esimerkissä käydään läpi vain ympäristön pystytys
-
-
-
-Kaikki on kunnossa mikäli seuraava komento menee ongelmitta läpi:
-
-```
-yarn run webpack
-```
-
-
-
-
+Nyt on kaikki tarvittavat paketit haettu. Tämän lisäksi voidaan ladata omaan projektiin liittyviä paketteja, mutta tässä esimerkissä käydään läpi vain ympäristön pystytys.
 
 
 
@@ -99,31 +132,33 @@ yarn run webpack
 
 Seuraavaksi luomme ```webpack.config.js``` tiedoston ja alamme rakentamaan sitä tyhjästä. Aloitamme määrittelemällä mikä tiedosto on projektimme entry.
 
-```
+```javascript
 const path = require('path');
 
 module.exports = {
-    entry: {
-        app: './src/index.js
-    },
-    
-    output: {
-        path: path.resolve(__dirname, 'build'),
-        filename: 'app.bundle.js'
-    },
-    
-    module: {
-        rules: [
-            test: /\.js$/,
-            include: path.resolve(__dirname, 'src/')
-            use: {
-                loader: 'babel-loader',
-                options: {
-                    presets: ['env']
-                }
-            }
-        ]
-    }
+  entry: {
+    app: './src/index.js'
+  },
+
+  output: {
+    path: path.resolve(__dirname, 'build'),
+    filename: 'app.bundle.js'
+  },
+
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        include: path.resolve(__dirname, 'src/'),
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: ['env']
+          }
+        }
+      }
+    ]
+  },
 }
 ```
 
@@ -141,7 +176,7 @@ yarn add --dev webpack-dev-server@^2.0.0
 
 meidän täytyy lisätä webpack.config.js tiedostoon ohjeistus siitä mitä kansiota devServeri käyttää:
 
-```
+```javascript
 const path = require('path');
 
 module.exports = {
@@ -186,14 +221,12 @@ yarn add --dev copy-webpack-plugin
 
 
 
-kun meillä on käytössä jotain omaan projektiin liittyviä riippuvuuksia, meidän on hyvä luoda niille oma bundle. Tätä varten Webpackissa on sisäänrakennettu plugini jonka nimi on CommonsChunkPlugin. 
+Lisätään ohjeita kopioimista varten webpack.config.js tiedostoon:
 
-Lisätään ohjeita kopioimista ja optimointia varten webpack.config.js tiedostoon:
-
-```
+```javascript
 const path = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
-const webpack = require('webpack');
+
 
 module.exports = {
     entry: {
@@ -236,10 +269,6 @@ module.exports = {
                 to: path.resolve(__dirname, 'build')
             }
         ]),
-        new webpack.optimize.CommonsChunkPlugin({
-            name: 'production-dependencies',
-            filename: 'production-dependencies.bundle.js'
-        }),
     ],
 }
 
@@ -248,21 +277,17 @@ module.exports = {
 
 
 
-luodaan kaksi tiedostoa:
-
- src/viesti.js joka exporttaa naytaViesti funktion 
-
- src/index.js joka kutsuu naytaViesti funktiota.
+Kokeillaan toimiiko. Laitetaan luomiimme tyhjiin tiedostoihin sisältöä.
 
 
 
 src/viesti.js
 
-```
+```javascript
 export function naytaViesti(viestiTeksti) {
-    const viestiElementti = document.createElement('div');
-    viestiElementti.textContent = viestiTeksti;
-    document.body.appendChild(ViestiElementti);
+  const viestiElementti = document.createElement('div');
+  viestiElementti.textContent = viestiTeksti;
+  document.body.appendChild(viestiElementti);
 }
 ```
 
@@ -270,10 +295,10 @@ export function naytaViesti(viestiTeksti) {
 
 src/index.js:
 
-```
-import { naytaViesti } from './viesti;
+```javascript
+import { naytaViesti } from './viesti';
 
-naytaViesti('testiviesti')
+naytaViesti('testiviesti');
 ```
 
 
@@ -282,12 +307,11 @@ naytaViesti('testiviesti')
 
 luodaan HTML tiedosto hakemistomme roottiin:
 
-```
+```html
 <html>
 	<head>
 	</head>
 	<body>
-		<script src="production-dependencies.bundle.js"></script>
 		<script src="app.bundle.js"></script>
 	</body>
 </html>
@@ -312,3 +336,69 @@ yarn run webpack-dev-server
 
 
 mene osoitteeseen localhost:3000 ja sinulla pitäisi näkyä valkoinen sivu jossa lukee 'testiviesti'
+
+
+
+kun meillä on käytössä jotain omaan projektiin liittyviä riippuvuuksia, meidän on hyvä luoda niille oma erillinen bundle. Tätä varten Webpackissa on sisäänrakennettu plugini jonka nimi on CommonsChunkPlugin. 
+
+Esimerkissä käytetään production dependencynä Phaser-pakettia, joka vaatii myös omanlaistaan käsittelyä webpackissa.
+
+```javascript
+const path = require('path')
+const CopyWebpackPlugin = require('copy-webpack-plugin')
+const webpack = require('webpack')
+
+module.exports = {
+  entry: {
+    app: './src/index.js',
+    'production-dependencies': ['jokin moduuli']
+  },
+
+  output: {
+    path: path.resolve(__dirname, 'build'),
+    filename: 'app.bundle.js'
+  },
+
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        include: path.resolve(__dirname, 'src/'),
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: ['env']
+          }
+        }
+      }
+    ]
+  },
+
+  devServer: {
+    port: process.env.PORT || 3000,
+    contentBase: path.resolve(__dirname, 'build'),
+    historyApiFallback: true
+  },
+
+  plugins: [
+    new CopyWebpackPlugin([
+      {
+        from: path.resolve(__dirname, 'index.html'),
+        to: path.resolve(__dirname, 'build')
+      },
+      {
+        from: path.resolve(__dirname, 'assets', '**', '*'),
+        to: path.resolve(__dirname, 'build')
+      }
+    ]), 
+    new webpack.optimize.CommonsChunkPlugin({ 
+      name: 'production-dependencies',
+      filename: 'production-dependencies.bundle.js'
+    })
+  ]
+}
+
+
+
+```
+
